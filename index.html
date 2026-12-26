@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillSpark — GST &amp; Freelance Invoice Generator with UPI QR</title>
+  <meta name="description" content="Create professional GST &amp; non-GST invoices, quotations, and bills of supply in seconds. Auto CGST/SGST/IGST split, dynamic UPI QR code, WhatsApp share, and crisp PDF export. 100% free, private, and browser-based." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 8h14v3H9zm0 6h14v3H9zm0 6h9v3H9z' fill='white'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- Top App Header (hidden when printing) -->
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">BillSpark</span>
+        <span class="brand-badge">GST + UPI QR</span>
+      </div>
+    </div>
+
+    <div class="mobile-view-toggle" role="tablist" aria-label="Workspace view">
+      <button type="button" class="tab-btn active" data-view="edit" role="tab" aria-selected="true">Edit</button>
+      <button type="button" class="tab-btn" data-view="preview" role="tab" aria-selected="false">Preview</button>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" id="btnHistory" title="Saved invoices &amp; status">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="hide-sm">History</span>
+        <span class="count-pill" id="historyCount">0</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnNew" title="Start a new invoice">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="hide-sm">New</span>
+      </button>
+      <button type="button" class="btn btn-secondary" id="btnSave" title="Save to browser history">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save</span>
+      </button>
+      <button type="button" class="btn btn-secondary" id="btnWhatsApp" title="Share via WhatsApp">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span class="hide-sm">WhatsApp</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnPrint" title="Download crisp A4 PDF or print">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>PDF / Print</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace" data-active-view="edit">
+    <!-- Left Column: Editor Panel -->
+    <section class="editor-panel no-print" aria-label="Invoice editor">
+      <div class="editor-intro">
+        <div class="privacy-pill">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          100% Private — stored only in your browser
+        </div>
+        <button type="button" class="link-btn" id="btnLoadDemo">Load sample</button>
+      </div>
+
+      <!-- Document & Design Settings -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Document Settings</h2>
+        </div>
+        <div class="grid-3">
+          <label class="field">
+            <span>Document Type</span>
+            <select id="docType">
+              <option value="TAX_INVOICE">GST Tax Invoice</option>
+              <option value="BILL_OF_SUPPLY">Bill of Supply (Non-GST)</option>
+              <option value="QUOTATION">Estimate / Quotation</option>
+              <option value="PROFORMA">Proforma Invoice</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Currency</span>
+            <select id="currency">
+              <option value="INR">INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="AED">AED (د.إ)</option>
+              <option value="AUD">AUD (A$)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="SGD">SGD (S$)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="docStatus">
+              <option value="Draft">Draft</option>
+              <option value="Sent">Sent</option>
+              <option value="Paid">Paid</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-3 mt-12">
+          <label class="field">
+            <span>Invoice Number</span>
+            <input type="text" id="invoiceNumber" placeholder="INV-2026-001" />
+          </label>
+          <label class="field">
+            <span>Invoice Date</span>
+            <input type="date" id="invoiceDate" />
+          </label>
+          <label class="field">
+            <span>Due Date</span>
+            <input type="date" id="dueDate" />
+          </label>
+        </div>
+
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Template</span>
+            <select id="templateStyle">
+              <option value="modern">Modern Accent</option>
+              <option value="classic">Classic Corporate</option>
+              <option value="minimal">Minimal Clean</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>Brand Color</span>
+            <div class="color-row">
+              <input type="color" id="accentColor" value="#2563eb" aria-label="Brand color picker" />
+              <div class="swatch-list" role="group" aria-label="Preset colors">
+                <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="Royal Blue"></button>
+                <button type="button" class="swatch" data-color="#0f766e" style="background:#0f766e" title="Teal"></button>
+                <button type="button" class="swatch" data-color="#4f46e5" style="background:#4f46e5" title="Indigo"></button>
+                <button type="button" class="swatch" data-color="#b91c1c" style="background:#b91c1c" title="Crimson"></button>
+                <button type="button" class="swatch" data-color="#111827" style="background:#111827" title="Charcoal"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Business Details (From) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>From (Your Business)</h2>
+          <button type="button" class="link-btn" id="btnSaveProfile">Save as default</button>
+        </div>
+        <div class="logo-row">
+          <div class="logo-preview" id="logoPreview">Logo</div>
+          <div class="logo-actions">
+            <label class="btn btn-secondary btn-sm file-btn">
+              Upload Logo
+              <input type="file" id="logoUpload" accept="image/*" hidden />
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveLogo" hidden>Remove</button>
+            <small class="hint">PNG/JPG, auto-saved locally</small>
+          </div>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Business / Your Name</span>
+            <input type="text" id="fromName" placeholder="e.g. Maji Digital Studio" />
+          </label>
+          <label class="field">
+            <span>GSTIN (optional)</span>
+            <input type="text" id="fromGstin" placeholder="e.g. 19ABCDE1234F1Z5" maxlength="15" />
+          </label>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="fromEmail" placeholder="you@business.com" />
+          </label>
+          <label class="field">
+            <span>Phone</span>
+            <input type="tel" id="fromPhone" placeholder="+91 98765 43210" />
+          </label>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Address</span>
+            <textarea id="fromAddress" rows="2" placeholder="Street, City, PIN code"></textarea>
+          </label>
+          <label class="field">
+            <span>Supplier State (for GST)</span>
+            <select id="fromState"></select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Client Details (Bill To) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Bill To (Client)</h2>
+          <div class="inline-actions">
+            <select id="savedClientSelect" class="compact-select" aria-label="Load saved client">
+              <option value="">Load saved client...</option>
+            </select>
+            <button type="button" class="link-btn" id="btnSaveClient">Save client</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Client / Company Name</span>
+            <input type="text" id="toName" placeholder="e.g. Acme Tech Pvt. Ltd." />
+          </label>
+          <label class="field">
+            <span>Client GSTIN (optional)</span>
+            <input type="text" id="toGstin" placeholder="e.g. 27AABCU9603R1ZM" maxlength="15" />
+          </label>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Client Email</span>
+            <input type="email" id="toEmail" placeholder="billing@client.com" />
+          </label>
+          <label class="field">
+            <span>Client WhatsApp / Phone</span>
+            <input type="tel" id="toPhone" placeholder="+91 98765 00000" />
+          </label>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Client Address</span>
+            <textarea id="toAddress" rows="2" placeholder="Street, City, PIN code"></textarea>
+          </label>
+          <label class="field">
+            <span>Place of Supply (State)</span>
+            <select id="toState"></select>
+          </label>
+        </div>
+        <div class="gst-mode-banner" id="gstModeBanner"></div>
+      </div>
+
+      <!-- Line Items -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Line Items</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddItem">+ Add Item</button>
+        </div>
+        <div class="items-header" aria-hidden="true">
+          <span>Description / HSN-SAC</span>
+          <span>Qty</span>
+          <span>Rate</span>
+          <span class="tax-col-head">Tax %</span>
+          <span>Amount</span>
+          <span></span>
+        </div>
+        <div id="itemsContainer" class="items-container"></div>
+
+        <div class="grid-3 mt-16">
+          <label class="field">
+            <span>Discount (%)</span>
+            <input type="number" id="discountPercent" min="0" max="100" step="0.01" value="0" />
+          </label>
+          <label class="field">
+            <span>Shipping / Other</span>
+            <input type="number" id="shippingAmount" step="0.01" value="0" />
+          </label>
+          <label class="field">
+            <span>Round Off</span>
+            <select id="roundOff">
+              <option value="yes">Auto round off</option>
+              <option value="no">Exact decimals</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Payment & UPI QR -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Payment &amp; Dynamic UPI QR</h2>
+          <label class="toggle-label">
+            <input type="checkbox" id="showQr" checked />
+            <span>Show QR on invoice</span>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>UPI ID (for instant scan &amp; pay)</span>
+            <input type="text" id="upiId" placeholder="yourname@okaxis / yourname@ybl" />
+          </label>
+          <label class="field">
+            <span>UPI Payee Name</span>
+            <input type="text" id="upiName" placeholder="Same as business name" />
+          </label>
+        </div>
+        <div class="grid-3 mt-12">
+          <label class="field">
+            <span>Bank Name</span>
+            <input type="text" id="bankName" placeholder="HDFC Bank" />
+          </label>
+          <label class="field">
+            <span>Account Number</span>
+            <input type="text" id="bankAccount" placeholder="XXXX XXXX 1234" />
+          </label>
+          <label class="field">
+            <span>IFSC / SWIFT</span>
+            <input type="text" id="bankIfsc" placeholder="HDFC0001234" />
+          </label>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Notes / Payment Instructions</span>
+            <textarea id="notes" rows="2" placeholder="Thank you for your business!"></textarea>
+          </label>
+          <label class="field">
+            <span>Terms &amp; Conditions</span>
+            <textarea id="terms" rows="2" placeholder="Payment due within 14 days of invoice date."></textarea>
+          </label>
+        </div>
+        <div class="grid-2 mt-12">
+          <label class="field">
+            <span>Authorized Signatory Name</span>
+            <input type="text" id="signatoryName" placeholder="e.g. Somnath Maji" />
+          </label>
+          <label class="field">
+            <span>PO / Reference Number (optional)</span>
+            <input type="text" id="poNumber" placeholder="e.g. PO-4589" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer Data Tools -->
+      <div class="data-toolbar">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnExportJson">Export Backup (JSON)</button>
+        <label class="btn btn-ghost btn-sm file-btn">
+          Import Backup
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetForm">Reset Form</button>
+      </div>
+    </section>
+
+    <!-- Right Column: Live A4 Preview -->
+    <section class="preview-panel" aria-label="Live invoice preview">
+      <div class="preview-meta no-print">
+        <span>Live A4 Preview</span>
+        <span id="previewTaxLabel">Intra-state GST (CGST + SGST)</span>
+      </div>
+      <div class="paper-wrap">
+        <article id="invoicePaper" class="invoice-paper tpl-modern" aria-label="Invoice document"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Drawer Modal -->
+  <div class="modal-backdrop no-print" id="historyModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="historyTitle">Invoice History</h3>
+          <p class="modal-sub">All records are stored locally in your browser.</p>
+        </div>
+        <button type="button" class="icon-close" data-close="historyModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="summary-strip" id="historySummary"></div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Share Modal -->
+  <div class="modal-backdrop no-print" id="whatsappModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="waTitle">Share Invoice on WhatsApp</h3>
+          <p class="modal-sub">Send a clean payment summary directly to your client.</p>
+        </div>
+        <button type="button" class="icon-close" data-close="whatsappModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Client Phone (with country code, digits only)</span>
+          <input type="text" id="waPhone" placeholder="919876543210" />
+        </label>
+        <label class="field mt-12">
+          <span>Message Preview</span>
+          <textarea id="waMessage" rows="7"></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCopyWa">Copy Message</button>
+        <button type="button" class="btn btn-primary" id="btnOpenWa">Open WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
